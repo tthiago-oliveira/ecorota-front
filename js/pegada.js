@@ -126,26 +126,6 @@ function desenharDetalhe() {
         <label class="campo">Km<input name="distanciaKm" type="number" min="1" step="any" required placeholder="Ex.: 300" aria-label="Distância em km"></label>
         <button class="btn" type="submit">${icone('mais')}Adicionar trecho</button>
       </form>
-    </div>
-
-    <div class="cartao">
-      <h3>Serviços contratados</h3>
-      ${v.servicos.length ? `
-        <div class="tabela-rolagem"><table class="tabela">
-          <thead><tr><th>Fornecedor</th><th>Serviço</th><th class="num">Valor</th></tr></thead>
-          <tbody>${v.servicos.map(s => `<tr><td><a href="fornecedor.html?id=${s.idFornecedor}">${esc(s.nomeFornecedor)}</a></td>
-            <td>${esc(s.tipoServico)}</td><td class="num">${fmtMoeda(s.valor)}</td></tr>`).join('')}</tbody>
-          <tfoot><tr><td colspan="2">Total gasto com fornecedores</td><td class="num">${fmtMoeda(v.gastoTotalServicos)}</td></tr></tfoot>
-        </table></div>`
-        : '<p class="suave">Registre aqui a hospedagem, os passeios e o transporte que você contratou.</p>'}
-      <form class="form-trecho" id="f-servico">
-        <label class="campo">Fornecedor
-          <select name="idFornecedor" required>${[...fornecedores].sort(porNome('nomeFantasia')).map(f => `<option value="${f.idFornecedor}">${esc(f.nomeFantasia)} · ${esc(f.nomeMunicipio)}</option>`).join('')}</select></label>
-        <label class="campo">Serviço<input name="tipoServico" required maxlength="40" list="tipos-servico" placeholder="Ex.: hospedagem"></label>
-        <label class="campo">Valor (R$)<input name="valor" type="number" min="0" step="0.01" required placeholder="0,00"></label>
-        <button class="btn btn-contorno" type="submit">${icone('mais')}Adicionar serviço</button>
-      </form>
-      <datalist id="tipos-servico"><option value="hospedagem"><option value="passeios"><option value="transfer"><option value="alimentação"><option value="mergulho"></datalist>
     </div>`;
 
   requestAnimationFrame(() => caixa.querySelectorAll('[data-largura]').forEach(b => { b.style.width = b.dataset.largura + '%'; }));
@@ -172,18 +152,6 @@ function desenharDetalhe() {
     } catch (erro) { mostrarErros(fTrecho, erro.campos, erro.campos ? '' : erro.message); }
   });
 
-  const fServico = caixa.querySelector('#f-servico');
-  fServico.addEventListener('submit', async e => {
-    e.preventDefault();
-    limparErros(fServico);
-    try {
-      await comBotao(fServico.querySelector('button'), () => api(`/viagens/${v.idViagem}/servicos`, {
-        corpo: { idFornecedor: Number(fServico.idFornecedor.value), tipoServico: fServico.tipoServico.value.trim(), valor: Number(fServico.valor.value) },
-      }));
-      toast('Serviço registrado na viagem.');
-      carregarViagens(v.idViagem);
-    } catch (erro) { mostrarErros(fServico, erro.campos, erro.campos ? '' : erro.message); }
-  });
 }
 
 async function novaViagem() {

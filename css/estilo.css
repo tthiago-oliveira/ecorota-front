@@ -823,3 +823,87 @@ input[type="range"] { padding: 0; accent-color: var(--verde); border: 0; }
 .aviso-banco.discreto strong { font-size: 1rem; }
 .aviso-banco.discreto div { color: var(--suave); max-width: 68ch; }
 .aviso-banco.discreto div strong { color: var(--texto); }
+
+/* ---------------------------------------------------------------- impacto real do turismo sem limite */
+.impacto { background: #10201a; color: #fff; padding: 88px 0 72px; }
+.impacto .titulo-secao h2 { color: #fff; font-size: clamp(2rem, 4.4vw, 3.2rem); }
+.impacto .sobretitulo { color: var(--lima); }
+.impacto-grade { display: grid; grid-template-columns: 1.4fr 1fr; grid-template-rows: 1fr 1fr; gap: 18px; margin-top: 34px; }
+.impacto-foto { position: relative; margin: 0; border-radius: 22px; overflow: hidden; min-height: 250px; background: #000; }
+.impacto-foto.grande { grid-row: span 2; min-height: 520px; }
+.impacto-foto img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transition: transform 6s ease; filter: saturate(1.05) contrast(1.05); }
+.impacto-foto:hover img { transform: scale(1.06); }
+.impacto-foto::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(0,0,0,0) 45%, rgba(0,0,0,.78)); }
+.impacto-foto figcaption { position: absolute; left: 24px; right: 24px; bottom: 34px; z-index: 1; display: grid; gap: 4px; }
+.impacto-foto figcaption strong { font-size: 1.7rem; font-weight: 800; }
+.impacto-foto figcaption span { font-size: 1.05rem; color: #e8efe9; }
+.impacto-foto .credito { position: absolute; right: 12px; bottom: 8px; z-index: 1; font-size: .68rem; color: rgba(255,255,255,.7); }
+.impacto-frase { text-align: center; font-size: clamp(1.3rem, 2.6vw, 1.9rem); margin: 40px 0 0; color: #dfeee4; }
+.impacto-frase strong { color: var(--lima); }
+@media (max-width: 760px) { .impacto-grade { grid-template-columns: 1fr; grid-template-rows: none; } .impacto-foto.grande { grid-row: auto; min-height: 320px; } }
+
+/* sobre: foto real, valores e recursos curtos */
+.historia .moldura-foto { margin: 0; }
+.historia .moldura-foto img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.moldura-foto .credito { position: absolute; right: 12px; bottom: 8px; font-size: .68rem; color: rgba(255,255,255,.8); text-shadow: 0 1px 2px rgba(0,0,0,.6); }
+.cartao-valor { padding: 30px; border-radius: 22px; background: #fff; border: 1px solid var(--borda); text-align: center; }
+.cartao-valor .icone-redondo { margin: 0 auto 14px; }
+.cartao-valor h3 { margin: 0 0 6px; font-size: 1.3rem; }
+.cartao-valor p { margin: 0; color: var(--suave); }
+.recursos-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.recursos-4 .recurso { text-align: center; }
+.recursos-4 .recurso .icone-redondo { margin: 0 auto 14px; }
+@media (max-width: 980px) { .recursos-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 560px) { .recursos-4 { grid-template-columns: minmax(0, 1fr); } }
+
+/* impacto: 6 fotos com explicação */
+.impacto-sub { color: #cfe0d5; font-size: 1.15rem; margin: 10px auto 0; max-width: 640px; }
+.impacto-grade6 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); grid-auto-rows: 300px; gap: 16px; margin-top: 36px; }
+.impacto-grade6 .impacto-foto { min-height: 0; }
+.impacto-grade6 .impacto-foto.grande { grid-row: span 2; grid-column: span 1; min-height: 0; }
+.impacto-grade6 figcaption span { font-size: .98rem; line-height: 1.4; }
+.impacto-grade6 figcaption strong { font-size: 1.45rem; }
+.impacto-respostas { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-top: 30px; }
+.impacto-respostas div { background: rgba(255,255,255,.06); border: 1px solid rgba(183,227,106,.35); border-radius: 16px; padding: 18px 20px; display: grid; gap: 4px; }
+.impacto-respostas strong { color: var(--lima); font-size: 1.2rem; }
+.impacto-respostas span { color: #e3eee7; }
+.impacto-fonte { text-align: center; color: rgba(255,255,255,.55); font-size: .8rem; margin: 22px 0 0; }
+@media (max-width: 900px) { .impacto-grade6 { grid-template-columns: repeat(2, minmax(0, 1fr)); } .impacto-respostas { grid-template-columns: 1fr; } }
+@media (max-width: 560px) { .impacto-grade6 { grid-template-columns: minmax(0, 1fr); grid-auto-rows: 280px; } .impacto-grade6 .impacto-foto.grande { grid-row: span 1; } }
+.impacto-grade6 .impacto-foto.larga { grid-column: span 2; }
+@media (max-width: 560px) { .impacto-grade6 .impacto-foto.larga { grid-column: span 1; } }
+.impacto .titulo-secao p.impacto-sub { color: #d6e6dc; }
+
+/* ---------------------------------------------------------------- fotos reais */
+.foto-real { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transition: transform .6s cubic-bezier(.2, .7, .3, 1); }
+.card-lugar:hover .imagem .foto-real { transform: scale(1.06); }
+.credito-foto { position: absolute; right: 8px; bottom: 6px; z-index: 3; max-width: 80%; font-size: .62rem; line-height: 1.2; color: rgba(255,255,255,.78); text-shadow: 0 1px 2px rgba(0,0,0,.7); text-align: right; pointer-events: none; }
+.card-lugar .imagem .credito-foto { top: auto; }
+.card-destino .credito-foto { bottom: auto; top: 8px; right: 70px; }
+.banner-atrativo .credito-foto { z-index: 3; bottom: 8px; }
+.chamada .fundo-chamada { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.chamada .fundo-chamada + .credito-foto { z-index: 2; }
+
+/* capa com fotos */
+.capa.com-fotos { background: #0c2d20; }
+.capa.com-fotos::after { background: linear-gradient(90deg, rgba(6, 22, 15, .82) 0%, rgba(6, 22, 15, .55) 45%, rgba(6, 22, 15, .1) 75%), linear-gradient(180deg, rgba(0,0,0,0) 70%, rgba(0,0,0,.35)); }
+.capa-fotos, .capa-fotos figure { position: absolute; inset: 0; margin: 0; }
+.capa-fotos figure { opacity: 0; animation: capa-troca 30s infinite; animation-delay: calc(var(--k) * 6s); }
+.capa-fotos img { width: 100%; height: 100%; object-fit: cover; animation: capa-zoom 30s infinite; animation-delay: calc(var(--k) * 6s); }
+.capa-fotos figcaption { position: absolute; right: 16px; bottom: 140px; z-index: 3; font-size: .7rem; color: rgba(255,255,255,.75); text-shadow: 0 1px 2px rgba(0,0,0,.7); }
+@keyframes capa-troca { 0% { opacity: 0; } 4% { opacity: 1; } 20% { opacity: 1; } 24% { opacity: 0; } 100% { opacity: 0; } }
+@keyframes capa-zoom { 0% { transform: scale(1.12); } 24% { transform: scale(1); } 100% { transform: scale(1); } }
+.capa.com-fotos h1 { color: #fff; }
+.capa.com-fotos h1 em { background: linear-gradient(transparent 62%, rgba(183, 227, 106, .55) 62%); }
+.capa.com-fotos .lead { color: #e3eee7; }
+.capa.com-fotos .sobretitulo { color: var(--lima); }
+.capa.com-fotos .sugestoes { color: #d6e6dc; }
+@media (prefers-reduced-motion: reduce) { .capa-fotos figure, .capa-fotos img { animation: none; } .capa-fotos figure:first-child { opacity: 1; } }
+/* cabeçalho claro sobre a capa escura (só antes de rolar) */
+body.capa-escura .topo.transparente:not(.rolado):not(.menu-aberto) .menu a,
+body.capa-escura .topo.transparente:not(.rolado):not(.menu-aberto) .marca,
+body.capa-escura .topo.transparente:not(.rolado):not(.menu-aberto) .marca * { color: #fff; }
+body.capa-escura .topo.transparente:not(.rolado):not(.menu-aberto) .menu a[aria-current="page"] { color: var(--lima); }
+body.capa-escura .topo.transparente:not(.rolado):not(.menu-aberto) .menu a[aria-current="page"]::after { background: var(--lima); }
+body.capa-escura .topo.transparente:not(.rolado):not(.menu-aberto) .menu a:hover { background: rgba(255,255,255,.12); color: #fff; }
+.chamada .fundo-chamada { opacity: .42; }

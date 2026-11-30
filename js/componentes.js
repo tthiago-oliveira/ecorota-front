@@ -7,12 +7,11 @@ function cartaoAtrativo(a, destino, proxima) {
   const lugar = destino ? `${destino.nome} · ${destino.nomeMunicipio}/${destino.uf}` : a.nomeDestino;
   return `
     <a class="card-lugar" href="atrativo.html?id=${a.idAtrativo}" data-revelar>
-      <div class="imagem">${Arte.cena(a.tipo || a.nome, a.idAtrativo)}
+      <div class="imagem">${fotoOuArte('atrativos', a.nome, a.tipo || a.nome, a.idAtrativo)}
         <div class="etiquetas">
           ${a.tipo ? `<span class="etiqueta branca">${esc(a.tipo)}</span>` : ''}
           ${a.exigeGuia ? `<span class="etiqueta branca">${icone('bussola')}Com guia</span>` : ''}
         </div>
-        <span class="preco-flutuante">${ingressoTexto(a.valorIngresso)}</span>
       </div>
       <div class="corpo">
         <h3>${esc(a.nome)}</h3>
@@ -31,7 +30,7 @@ function cartaoAtrativo(a, destino, proxima) {
 function cartaoDestino(d, qtdAtrativos) {
   return `
     <a class="card-lugar card-destino" href="atrativos.html?destino=${d.idDestino}" data-revelar>
-      <div class="imagem">${Arte.cena(d.tipo || d.nome, d.idDestino + 40)}
+      <div class="imagem">${fotoOuArte('destinos', d.nome, d.tipo || d.nome, d.idDestino + 40)}
         <span class="etiqueta branca contagem">${plural(qtdAtrativos, 'atrativo', 'atrativos')}</span>
         <div class="sobreposto">
           <h3>${esc(d.nome)}</h3>
@@ -82,8 +81,8 @@ function iconeModal(nome) {
 function montarCalculadora(elemento, modais, fatores) {
   const opcoes = modais.map(m => ({ ...m, fator: fatorVigente(fatores, m.idModal) })).filter(m => m.fator);
   if (!opcoes.length) {
-    elemento.innerHTML = vazio('Sem fatores de emissão', 'Cadastre os meios de transporte e os fatores de emissão no painel do gestor.',
-      '<a class="btn btn-pequeno" href="gestor.html#emissoes">Abrir o painel</a>');
+    elemento.innerHTML = vazio('Sem fatores de emissão', 'Os meios de transporte ainda não foram cadastrados.',
+      sessao.admin() ? '<a class="btn btn-pequeno" href="gestor.html#emissoes">Abrir o painel</a>' : '');
     return;
   }
   let escolhido = opcoes[0];
@@ -137,7 +136,7 @@ function avisoBancoVazio(elemento, incompleto = false) {
   elemento.innerHTML = incompleto ? `
     <div class="aviso-banco" data-revelar>
       <div><strong>Faltam dados para a demonstração.</strong>
-        O banco já tem destinos e atrativos, mas ainda não tem horários de visita, fornecedores nem viagens. Complete com os dados de demonstração: o que já existe é aproveitado.</div>
+        Há destinos e dados novos para carregar. O que já existe é aproveitado.</div>
       <button class="btn" id="carregar-demo">${icone('brilho')}Completar dados de demonstração</button>
     </div>` : `
     <div class="aviso-banco" data-revelar>
@@ -150,7 +149,13 @@ function avisoBancoVazio(elemento, incompleto = false) {
 }
 
 // Janela que mostra o andamento da carga de demonstração
-function abrirDemonstracao() {
+async function abrirDemonstracao() {
+  // a carga cadastra destinos, horários etc.: só o administrador pode fazer
+  if (!sessao.admin()) {
+    if (sessao.atual()) sessao.sair();
+    const v = await exigirLogin('A carga de demonstração precisa da conta de administrador.', { soAdmin: true });
+    if (!v) return;
+  }
   const d = abrirModal({
     titulo: 'Dados de demonstração',
     html: `<p class="suave">O site está cadastrando os dados pela própria API, rota por rota. Leva poucos segundos.</p>

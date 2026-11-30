@@ -312,7 +312,6 @@ function cadastros() {
           <label class="campo">Nome<input name="nome" required maxlength="150"></label>
           <div class="form-2">
             <label class="campo">Tipo<input name="tipo" maxlength="40" placeholder="Ex.: trilha"></label>
-            <label class="campo">Ingresso (R$)<input name="valorIngresso" type="number" min="0" step="0.01" placeholder="0,00"></label>
             <label class="campo">Latitude<input name="latitude" type="number" min="-90" max="90" step="any"></label>
             <label class="campo">Longitude<input name="longitude" type="number" min="-180" max="180" step="any"></label>
           </div>
@@ -324,9 +323,9 @@ function cadastros() {
     <section class="cartao" data-revelar>
       <h3>Atrativos cadastrados</h3>
       <div class="tabela-rolagem"><table class="tabela">
-        <thead><tr><th>Atrativo</th><th>Destino</th><th>Tipo</th><th class="num">Ingresso</th><th>Guia</th></tr></thead>
+        <thead><tr><th>Atrativo</th><th>Destino</th><th>Tipo</th><th>Guia</th></tr></thead>
         <tbody>${[...d.atrativos].sort(porNome('nome')).map(a => `<tr><td><a href="atrativo.html?id=${a.idAtrativo}">${esc(a.nome)}</a></td>
-          <td>${esc(a.nomeDestino)}</td><td>${esc(a.tipo || '—')}</td><td class="num">${ingressoTexto(a.valorIngresso)}</td><td>${a.exigeGuia ? 'Sim' : 'Não'}</td></tr>`).join('')
+          <td>${esc(a.nomeDestino)}</td><td>${esc(a.tipo || '—')}</td><td>${a.exigeGuia ? 'Sim' : 'Não'}</td></tr>`).join('')
           || '<tr><td colspan="5" class="suave">Nenhum atrativo ainda.</td></tr>'}</tbody>
       </table></div>
     </section>`;
@@ -346,7 +345,7 @@ function cadastros() {
     e.preventDefault();
     const num = c => (c.value === '' ? null : Number(c.value));
     enviar(fa, '/atrativos', { idDestino: Number(fa.idDestino.value), nome: fa.nome.value.trim(), tipo: fa.tipo.value.trim() || null,
-      latitude: num(fa.latitude), longitude: num(fa.longitude), exigeGuia: fa.exigeGuia.checked, valorIngresso: num(fa.valorIngresso) ?? 0 }, 'Atrativo cadastrado.');
+      latitude: num(fa.latitude), longitude: num(fa.longitude), exigeGuia: fa.exigeGuia.checked, valorIngresso: 0 }, 'Atrativo cadastrado.');
   });
 }
 
@@ -430,4 +429,16 @@ document.querySelectorAll('#menu-painel [data-aba]').forEach(b => b.addEventList
   abrirAba(b.dataset.aba);
 }));
 
-recarregar().then(ok => { if (ok) abrirAba(aba); });
+// Só administradores entram no painel
+async function iniciarPainel() {
+  const u = await sessao.validar();
+  if (u && u.papel === 'admin') return recarregar().then(ok => { if (ok) abrirAba(aba); });
+  conteudo.innerHTML = vazio('Área restrita', 'Só a conta de administrador do EcoRota pode abrir o painel do gestor.',
+    '<button class="btn btn-pequeno" id="entrar-admin">Entrar como administrador</button>');
+  document.getElementById('entrar-admin').addEventListener('click', async () => {
+    if (sessao.atual() && !sessao.admin()) sessao.sair();
+    const v = await exigirLogin('Use o e-mail e a senha de administrador.', { soAdmin: true });
+    if (v) location.reload();
+  });
+}
+iniciarPainel();

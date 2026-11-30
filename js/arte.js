@@ -295,8 +295,8 @@ const Arte = (() => {
     if (/praia|baia|marinho|ilha|litoral|mar\b|mergulh/.test(t)) return 'praia';
     if (/gruta|caverna|abismo/.test(t)) return 'gruta';
     if (/cachoeira|salto|queda/.test(t)) return 'cachoeira';
-    if (/flutua|snorkel|aquario/.test(t)) return 'rio';
-    if (/balneario|rio|lago/.test(t)) return 'balneario';
+    if (/flutua|snorkel|aquario|fervedouro/.test(t)) return 'rio';
+    if (/balneario|rio|lago|lagoa|duna/.test(t)) return 'balneario';
     if (/trilha|caminhada|trekking/.test(t)) return 'trilha';
     if (/formacao|rocha|vale|canion|canyon|pedra/.test(t)) return 'rochas';
     if (/mirante/.test(t)) return 'mirante';

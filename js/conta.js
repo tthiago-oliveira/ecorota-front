@@ -43,17 +43,17 @@ async function carregar() {
 
   conteudo.innerHTML = `
     <div class="kpis kpis-conta" data-revelar>
-      <div class="kpi"><strong>${proximas.length}</strong><span>${proximas.length === 1 ? 'reserva marcada' : 'reservas marcadas'}</span></div>
+      <div class="kpi"><strong>${proximas.length}</strong><span>${proximas.length === 1 ? 'visita agendada' : 'visitas agendadas'}</span></div>
       <div class="kpi"><strong>${proximas.reduce((s, r) => s + r.itens.reduce((t, i) => t + i.qtdPessoas, 0), 0)}</strong><span>vagas garantidas</span></div>
       <div class="kpi"><strong>${avaliacoes.length}</strong><span>${avaliacoes.length === 1 ? 'avaliação feita' : 'avaliações feitas'}</span></div>
       <div class="kpi"><strong>${fmtNumero(kgTotal, kgTotal >= 100 ? 0 : 1)}</strong><span>kg de CO₂e nas viagens</span></div>
     </div>
 
     <section class="bloco-conta" id="reservas">
-      <div class="linha-titulo"><div><span class="sobretitulo">Reservas</span><h2>Minhas reservas</h2></div>
-        <a class="link-seta" href="atrativos.html">Reservar outro atrativo ${icone('seta')}</a></div>
-      ${proximas.length ? proximas.map(itemReserva).join('') : vazio('Nenhuma reserva marcada', 'Escolha um atrativo e garanta a sua vaga.', '<a class="btn" href="atrativos.html">Ver atrativos</a>')}
-      ${outras.length ? `<details class="anteriores"><summary>Reservas anteriores e canceladas (${outras.length})</summary>${outras.map(itemReserva).join('')}</details>` : ''}
+      <div class="linha-titulo"><div><span class="sobretitulo">Agendamentos</span><h2>Minhas visitas</h2></div>
+        <a class="link-seta" href="atrativos.html">Agendar outra visita ${icone('seta')}</a></div>
+      ${proximas.length ? proximas.map(itemReserva).join('') : vazio('Nenhuma visita agendada', 'Escolha um atrativo e agende.', '<a class="btn" href="atrativos.html">Ver atrativos</a>')}
+      ${outras.length ? `<details class="anteriores"><summary>Visitas anteriores e canceladas (${outras.length})</summary>${outras.map(itemReserva).join('')}</details>` : ''}
     </section>
 
     <section class="bloco-conta" id="avaliacoes">
@@ -97,7 +97,6 @@ function itemReserva(r) {
         <div class="suave pequeno">${plural(pessoas, 'pessoa', 'pessoas')} · reserva #${String(r.idReserva).padStart(5, '0')}</div>
       </div>
       <div class="reserva-acoes">
-        <strong>${Number(r.valorTotal) === 0 ? 'Gratuito' : fmtMoeda(r.valorTotal)}</strong>
         ${r.status === 'cancelada'
           ? '<span class="etiqueta vermelha">Cancelada</span>'
           : futura

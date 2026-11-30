@@ -2,7 +2,7 @@
 // EcoRota · dados de demonstração
 // Tudo é cadastrado pelas rotas POST e PATCH da própria API, na ordem das chaves estrangeiras.
 // Municípios, destinos e atrativos são reais (código IBGE oficial); coordenadas aproximadas,
-// preços e fatores de emissão ilustrativos. Pessoas, fornecedores, CNPJs e avaliações são fictícios
+// fatores de emissão ilustrativos. Pessoas, fornecedores, CNPJs e avaliações são fictícios
 // (os CNPJs têm dígito verificador inválido de propósito).
 // =====================================================================
 
@@ -11,9 +11,9 @@ const DEMO = {
     { municipio: { nome: 'Bonito', uf: 'MS', codigoIbge: '5002209' },
       destino: { nome: 'Bonito e Serra da Bodoquena', tipo: 'ecoturismo' },
       atrativos: [
-        { nome: 'Gruta do Lago Azul', tipo: 'gruta', latitude: -21.14, longitude: -56.59, exigeGuia: true, valorIngresso: 80, cota: [160, 20] },
-        { nome: 'Flutuação no Rio Sucuri', tipo: 'flutuação', latitude: -21.27, longitude: -56.56, exigeGuia: true, valorIngresso: 250, cota: [72, 12] },
-        { nome: 'Balneário Municipal', tipo: 'balneário', latitude: -21.16, longitude: -56.45, exigeGuia: false, valorIngresso: 40, cota: [400, 40] },
+        { nome: 'Gruta do Lago Azul', tipo: 'gruta', latitude: -21.14, longitude: -56.59, exigeGuia: true, valorIngresso: 0, cota: [160, 20] },
+        { nome: 'Flutuação no Rio Sucuri', tipo: 'flutuação', latitude: -21.27, longitude: -56.56, exigeGuia: true, valorIngresso: 0, cota: [72, 12] },
+        { nome: 'Balneário Municipal', tipo: 'balneário', latitude: -21.16, longitude: -56.45, exigeGuia: false, valorIngresso: 0, cota: [400, 40] },
       ] },
     { municipio: { nome: 'Fernando de Noronha', uf: 'PE', codigoIbge: '2605459' },
       destino: { nome: 'Arquipélago de Fernando de Noronha', tipo: 'parque marinho' },
@@ -24,12 +24,124 @@ const DEMO = {
     { municipio: { nome: 'Alto Paraíso de Goiás', uf: 'GO', codigoIbge: '5200605' },
       destino: { nome: 'Chapada dos Veadeiros', tipo: 'parque nacional' },
       atrativos: [
-        { nome: 'Trilha dos Saltos do Rio Preto', tipo: 'trilha', latitude: -14.17, longitude: -47.79, exigeGuia: false, valorIngresso: 40, cota: [250, 25] },
-        { nome: 'Vale da Lua', tipo: 'formação rochosa', latitude: -14.22, longitude: -47.79, exigeGuia: false, valorIngresso: 40, cota: [120, 15] },
+        { nome: 'Trilha dos Saltos do Rio Preto', tipo: 'trilha', latitude: -14.17, longitude: -47.79, exigeGuia: false, valorIngresso: 0, cota: [250, 25] },
+        { nome: 'Vale da Lua', tipo: 'formação rochosa', latitude: -14.22, longitude: -47.79, exigeGuia: false, valorIngresso: 0, cota: [120, 15] },
+      ] },
+    { municipio: { nome: 'Barreirinhas', uf: 'MA', codigoIbge: '2101707' },
+      destino: { nome: 'Lençóis Maranhenses', tipo: 'parque nacional' },
+      atrativos: [
+        { nome: 'Lagoa Azul', tipo: 'lagoa', latitude: -2.53, longitude: -42.88, exigeGuia: true, valorIngresso: 0, cota: [300, 30] },
+        { nome: 'Circuito Lagoa Bonita', tipo: 'trilha nas dunas', latitude: -2.60, longitude: -43.04, exigeGuia: true, valorIngresso: 0, cota: [240, 24] },
+      ] },
+    { municipio: { nome: 'Mateiros', uf: 'TO', codigoIbge: '1712702' },
+      destino: { nome: 'Jalapão', tipo: 'parque estadual' },
+      atrativos: [
+        { nome: 'Fervedouro do Ceiça', tipo: 'fervedouro', latitude: -10.43, longitude: -46.53, exigeGuia: true, valorIngresso: 0, cota: [96, 8] },
+        { nome: 'Cachoeira da Velha', tipo: 'cachoeira', latitude: -10.27, longitude: -46.88, exigeGuia: false, valorIngresso: 0, cota: [200, 20] },
+      ] },
+    { municipio: { nome: 'Lençóis', uf: 'BA', codigoIbge: '2919306' },
+      destino: { nome: 'Chapada Diamantina', tipo: 'parque nacional' },
+      atrativos: [
+        { nome: 'Cachoeira da Fumaça', tipo: 'cachoeira', latitude: -12.60, longitude: -41.46, exigeGuia: true, valorIngresso: 0, cota: [180, 18] },
+        { nome: 'Morro do Pai Inácio', tipo: 'mirante', latitude: -12.46, longitude: -41.47, exigeGuia: false, valorIngresso: 0, cota: [260, 26] },
+      ] },
+    { municipio: { nome: 'Jijoca de Jericoacoara', uf: 'CE', codigoIbge: '2307254' },
+      destino: { nome: 'Jericoacoara', tipo: 'parque nacional' },
+      atrativos: [
+        { nome: 'Pedra Furada', tipo: 'formação rochosa', latitude: -2.79, longitude: -40.49, exigeGuia: false, valorIngresso: 0, cota: [220, 22] },
+        { nome: 'Lagoa do Paraíso', tipo: 'lagoa', latitude: -2.85, longitude: -40.44, exigeGuia: false, valorIngresso: 0, cota: [350, 35] },
+      ] },
+    { municipio: { nome: 'Angra dos Reis', uf: 'RJ', codigoIbge: '3300100' },
+      destino: { nome: 'Ilha Grande', tipo: 'área de proteção ambiental' },
+      atrativos: [
+        { nome: 'Praia de Lopes Mendes', tipo: 'praia', latitude: -23.17, longitude: -44.13, exigeGuia: false, valorIngresso: 0, cota: [400, 40] },
+        { nome: 'Lagoa Azul de Ilha Grande', tipo: 'snorkel', latitude: -23.09, longitude: -44.24, exigeGuia: true, valorIngresso: 0, cota: [150, 15] },
+      ] },
+    { municipio: { nome: 'Foz do Iguaçu', uf: 'PR', codigoIbge: '4108304' },
+      destino: { nome: 'Parque Nacional do Iguaçu', tipo: 'parque nacional' },
+      atrativos: [
+        { nome: 'Trilha das Cataratas', tipo: 'trilha', latitude: -25.69, longitude: -54.44, exigeGuia: false, valorIngresso: 0, cota: [600, 60] },
+        { nome: 'Garganta do Diabo', tipo: 'cachoeira', latitude: -25.69, longitude: -54.43, exigeGuia: false, valorIngresso: 0, cota: [500, 50] },
+      ] },
+    { municipio: { nome: 'Chapada dos Guimarães', uf: 'MT', codigoIbge: '5103007' },
+      destino: { nome: 'Chapada dos Guimarães', tipo: 'parque nacional' },
+      atrativos: [
+        { nome: 'Cachoeira Véu de Noiva', tipo: 'cachoeira', latitude: -15.4, longitude: -55.83, exigeGuia: false, valorIngresso: 0, cota: [300, 30] },
+        { nome: 'Cidade de Pedra', tipo: 'formação rochosa', latitude: -15.35, longitude: -55.95, exigeGuia: true, valorIngresso: 0, cota: [120, 12] },
+      ] },
+    { municipio: { nome: 'Poconé', uf: 'MT', codigoIbge: '5106505' },
+      destino: { nome: 'Pantanal de Poconé', tipo: 'área úmida' },
+      atrativos: [
+        { nome: 'Observação de aves na Transpantaneira', tipo: 'observação de fauna', latitude: -16.59, longitude: -56.75, exigeGuia: false, valorIngresso: 0, cota: [200, 20] },
+        { nome: 'Observação de onças no Rio Cuiabá', tipo: 'observação de fauna', latitude: -17.33, longitude: -56.73, exigeGuia: true, valorIngresso: 0, cota: [48, 6] },
+      ] },
+    { municipio: { nome: 'Novo Airão', uf: 'AM', codigoIbge: '1303205' },
+      destino: { nome: 'Anavilhanas', tipo: 'parque nacional' },
+      atrativos: [
+        { nome: 'Arquipélago de Anavilhanas', tipo: 'rio', latitude: -2.62, longitude: -60.94, exigeGuia: true, valorIngresso: 0, cota: [160, 16] },
+        { nome: 'Navegação no Rio Negro', tipo: 'rio', latitude: -2.62, longitude: -60.94, exigeGuia: true, valorIngresso: 0, cota: [120, 12] },
+      ] },
+    { municipio: { nome: 'Caravelas', uf: 'BA', codigoIbge: '2906907' },
+      destino: { nome: 'Abrolhos', tipo: 'parque marinho' },
+      atrativos: [
+        { nome: 'Ilha de Santa Bárbara', tipo: 'ilha', latitude: -17.96, longitude: -38.7, exigeGuia: true, valorIngresso: 0, cota: [90, 15] },
+        { nome: 'Observação de baleias-jubarte', tipo: 'observação de fauna', latitude: -17.96, longitude: -38.7, exigeGuia: true, valorIngresso: 0, cota: [120, 20] },
+      ] },
+    { municipio: { nome: 'São Raimundo Nonato', uf: 'PI', codigoIbge: '2210607' },
+      destino: { nome: 'Serra da Capivara', tipo: 'parque nacional' },
+      atrativos: [
+        { nome: 'Boqueirão da Pedra Furada', tipo: 'formação rochosa', latitude: -8.83, longitude: -42.55, exigeGuia: true, valorIngresso: 0, cota: [200, 20] },
+        { nome: 'Pinturas rupestres da Serra da Capivara', tipo: 'sítio arqueológico', latitude: -8.85, longitude: -42.56, exigeGuia: true, valorIngresso: 0, cota: [120, 12] },
+      ] },
+    { municipio: { nome: 'Parnaíba', uf: 'PI', codigoIbge: '2207702' },
+      destino: { nome: 'Delta do Parnaíba', tipo: 'área de proteção ambiental' },
+      atrativos: [
+        { nome: 'Passeio pelo Delta', tipo: 'rio', latitude: -2.9, longitude: -41.78, exigeGuia: true, valorIngresso: 0, cota: [240, 24] },
+        { nome: 'Revoada dos guarás', tipo: 'observação de fauna', latitude: -2.88, longitude: -41.8, exigeGuia: true, valorIngresso: 0, cota: [120, 12] },
+      ] },
+    { municipio: { nome: 'Cambará do Sul', uf: 'RS', codigoIbge: '4303608' },
+      destino: { nome: 'Aparados da Serra', tipo: 'parque nacional' },
+      atrativos: [
+        { nome: 'Cânion Itaimbezinho', tipo: 'cânion', latitude: -29.17, longitude: -50.08, exigeGuia: false, valorIngresso: 0, cota: [500, 50] },
+        { nome: 'Cânion Fortaleza', tipo: 'cânion', latitude: -29.07, longitude: -50.0, exigeGuia: false, valorIngresso: 0, cota: [400, 40] },
+      ] },
+    { municipio: { nome: 'Itatiaia', uf: 'RJ', codigoIbge: '3302254' },
+      destino: { nome: 'Parque Nacional do Itatiaia', tipo: 'parque nacional' },
+      atrativos: [
+        { nome: 'Pico das Agulhas Negras', tipo: 'montanha', latitude: -22.38, longitude: -44.66, exigeGuia: true, valorIngresso: 0, cota: [60, 10] },
+        { nome: 'Cachoeira Véu de Noiva do Itatiaia', tipo: 'cachoeira', latitude: -22.43, longitude: -44.61, exigeGuia: false, valorIngresso: 0, cota: [300, 30] },
+      ] },
+    { municipio: { nome: 'Uiramutã', uf: 'RR', codigoIbge: '1400704' },
+      destino: { nome: 'Monte Roraima', tipo: 'parque nacional' },
+      atrativos: [
+        { nome: 'Subida ao Monte Roraima', tipo: 'trilha', latitude: -5.14, longitude: -60.76, exigeGuia: true, valorIngresso: 0, cota: [40, 8] },
+        { nome: 'Cachoeiras do Monte Roraima', tipo: 'cachoeira', latitude: -5.15, longitude: -60.77, exigeGuia: true, valorIngresso: 0, cota: [40, 8] },
+      ] },
+    { municipio: { nome: 'Maragogi', uf: 'AL', codigoIbge: '2704500' },
+      destino: { nome: 'Costa dos Corais', tipo: 'área de proteção ambiental' },
+      atrativos: [
+        { nome: 'Piscinas naturais de Maragogi', tipo: 'piscina natural', latitude: -8.98, longitude: -35.18, exigeGuia: true, valorIngresso: 0, cota: [300, 30] },
+      ] },
+    { municipio: { nome: 'Canindé de São Francisco', uf: 'SE', codigoIbge: '2801207' },
+      destino: { nome: 'Cânions do Xingó', tipo: 'cânion' },
+      atrativos: [
+        { nome: 'Passeio de barco pelos cânions', tipo: 'rio', latitude: -9.63, longitude: -37.79, exigeGuia: false, valorIngresso: 0, cota: [400, 40] },
+      ] },
+    { municipio: { nome: 'Capitólio', uf: 'MG', codigoIbge: '3112802' },
+      destino: { nome: 'Cânions de Furnas', tipo: 'lago' },
+      atrativos: [
+        { nome: 'Cânions de Furnas', tipo: 'lago', latitude: -20.66, longitude: -46.07, exigeGuia: false, valorIngresso: 0, cota: [500, 50] },
+        { nome: 'Cachoeira da Filó', tipo: 'cachoeira', latitude: -20.62, longitude: -46.13, exigeGuia: false, valorIngresso: 0, cota: [150, 15] },
+      ] },
+    { municipio: { nome: 'Paraty', uf: 'RJ', codigoIbge: '3303807' },
+      destino: { nome: 'Paraty e Serra da Bocaina', tipo: 'parque nacional' },
+      atrativos: [
+        { nome: 'Saco do Mamanguá', tipo: 'praia', latitude: -23.28, longitude: -44.62, exigeGuia: false, valorIngresso: 0, cota: [200, 20] },
+        { nome: 'Caminho do Ouro', tipo: 'trilha', latitude: -23.2, longitude: -44.79, exigeGuia: true, valorIngresso: 0, cota: [120, 12] },
       ] },
   ],
   horarios: ['08:00', '10:30', '14:00'],
-  dias: 6,
+  dias: 5,
   viajantes: [
     ['Ana Souza', 'ana.souza@example.com'], ['Bruno Lima', 'bruno.lima@example.com'], ['Carla Mendes', 'carla.mendes@example.com'],
     ['Diego Rocha', 'diego.rocha@example.com'], ['Elisa Prado', 'elisa.prado@example.com'], ['Fábio Nunes', 'fabio.nunes@example.com'],
@@ -66,7 +178,7 @@ const DEMO = {
   ],
   criterios: [
     ['gestao', 'Cadastro regular no Cadastur', 3, true],
-    ['ambiental', 'Respeita a capacidade de carga: só vende passeio com reserva dentro da cota', 3, true],
+    ['ambiental', 'Respeita a capacidade de carga: só leva grupos agendados dentro da cota', 3, true],
     ['ambiental', 'Separa o lixo e manda os recicláveis para a coleta', 3, true],
     ['ambiental', 'Mede o consumo de água e tem meta de redução', 2, false],
     ['ambiental', 'Usa energia renovável ou tem plano de economia de energia', 2, false],
@@ -89,11 +201,11 @@ const DEMO = {
   // [viajante, início e fim (dias a partir de hoje), trechos [modal, origem, destino, km], serviços [fornecedor, tipo, valor], status]
   viagens: [
     [0, 2, 6, [[0, 'São Paulo', 'Campo Grande', 890], [1, 'Campo Grande', 'Bonito', 300], [1, 'Bonito', 'Campo Grande', 300], [0, 'Campo Grande', 'São Paulo', 890]],
-      [[0, 'hospedagem', 1600], [1, 'passeios', 900]], null],
+      [], null],
     [5, -80, -76, [[3, 'Brasília', 'Alto Paraíso de Goiás', 230], [3, 'Alto Paraíso de Goiás', 'Brasília', 230]],
-      [[5, 'hospedagem', 360], [7, 'transfer', 280]], 'concluida'],
+      [], 'concluida'],
     [2, 8, 14, [[0, 'Recife', 'Fernando de Noronha', 545], [0, 'Fernando de Noronha', 'Recife', 545]],
-      [[3, 'hospedagem', 3000], [4, 'mergulho', 1200]], null],
+      [], null],
   ],
   reservas: [
     [1, [['Piscina natural do Atalaia|1|08:00', 5]]],
@@ -170,7 +282,12 @@ async function carregarDemonstracao(aoProgredir = () => {}) {
   // viajantes e reservas
   const viajantes = [];
   for (const [nome, email] of DEMO.viajantes) {
-    viajantes.push(await garantir(tViajantes.find(v => String(v.email).toLowerCase() === email), '/viajantes', { nome, email }, nome));
+    // contas de demonstração com senha (todas usam a senha Demo@2026)
+    const achado = tViajantes.find(v => String(v.email).toLowerCase() === email);
+    if (achado) { passo(`/viajantes → ${nome} (já existia)`); viajantes.push(achado); continue; }
+    const conta = await post('/auth/cadastro', { nome, email, senha: 'Demo@2026' });
+    passo(`POST /auth/cadastro → ${nome}`);
+    viajantes.push(conta.viajante);
   }
   for (const [v, itens] of DEMO.reservas) {
     const viajante = viajantes[v];

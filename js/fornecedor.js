@@ -164,8 +164,7 @@ function desenharSelo() {
     caixa.innerHTML = `
       <h3>Selo EcoRota</h3>
       <div class="selo-vazio">${icone('selo')}</div>
-      <p class="suave">Este fornecedor ainda não tem o Selo EcoRota. O selo é concedido depois de uma auditoria das práticas
-        sustentáveis, com a prova de cada critério.</p>
+      <p class="suave">Ainda sem selo.</p>
       <a class="link-seta" href="sobre.html#selo">Como funciona o selo ${icone('seta')}</a>`;
     return;
   }
@@ -248,8 +247,7 @@ function desenharAreaDoDono() {
   }
   caixa.innerHTML = base + `
     <h4 class="titulo-mini">Pedir o Selo EcoRota</h4>
-    <p class="suave pequeno">Mande o link de uma pasta com as provas de cada prática (fotos, contas de água e luz, contratos).
-      A equipe confere critério por critério.</p>
+    <p class="suave pequeno">Envie o link com as provas.</p>
     <form class="form" id="f-selo">
       <label class="campo">Link das provas<input name="urlComprovante" type="url" required maxlength="255" placeholder="https://..."></label>
       <button class="btn btn-bloco" type="submit">${icone('selo')}Enviar pedido</button>

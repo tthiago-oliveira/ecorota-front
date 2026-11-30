@@ -6,9 +6,15 @@
 montarLayout('inicio', { transparente: true });
 
 const capa = document.getElementById('capa');
-capa.insertAdjacentHTML('afterbegin', Arte.capa());
-animarCapa(capa);
-document.getElementById('chamada').insertAdjacentHTML('afterbegin', Arte.cena('chapada', 7));
+// capa com fotos reais dos destinos, trocando devagar
+const FOTOS_CAPA = ['Lençóis Maranhenses', 'Parque Nacional do Iguaçu', 'Arquipélago de Fernando de Noronha', 'Chapada Diamantina', 'Monte Roraima'];
+capa.classList.add('com-fotos');
+document.body.classList.add('capa-escura');
+capa.insertAdjacentHTML('afterbegin', `<div class="capa-fotos">${FOTOS_CAPA.map((n, k) => {
+  const f = fotoDe('destinos', n);
+  return f ? `<figure style="--k:${k}"><img src="${f.img}" alt="${esc(n)}"><figcaption>${esc(n)} · ${esc(f.credito)}</figcaption></figure>` : '';
+}).join('')}</div>`);
+document.getElementById('chamada').insertAdjacentHTML('afterbegin', fotoOuArte('destinos', 'Chapada dos Veadeiros', 'chapada', 7, 'fundo-chamada'));
 document.getElementById('destinos').innerHTML = esqueleto(3);
 document.getElementById('atrativos').innerHTML = esqueleto(3);
 
@@ -29,7 +35,8 @@ async function carregar() {
   const { destinos, atrativos, fornecedores, avaliacoes, certificacoes, janelas, criterios, modais, fatores } = dados;
 
   if (!destinos.length && !atrativos.length) avisoBancoVazio(document.getElementById('aviso-banco'));
-  else if (!janelas.length && !fornecedores.length) avisoBancoVazio(document.getElementById('aviso-banco'), true);
+  else if ((!janelas.length && !fornecedores.length) || DEMO.lugares.some(l => !destinos.some(d => d.nome === l.destino.nome)))
+    avisoBancoVazio(document.getElementById('aviso-banco'), true);
 
   // números (contam até o valor quando aparecem)
   const hoje = hojeISO(), fimSemana = somarDias(hoje, 6);
@@ -48,7 +55,7 @@ async function carregar() {
   // destinos com mais atrativos
   const porDestino = new Map();
   atrativos.forEach(a => porDestino.set(a.idDestino, (porDestino.get(a.idDestino) || 0) + 1));
-  const destaques = [...destinos].sort((a, b) => (porDestino.get(b.idDestino) || 0) - (porDestino.get(a.idDestino) || 0)).slice(0, 3);
+  const destaques = [...destinos].sort((a, b) => (porDestino.get(b.idDestino) || 0) - (porDestino.get(a.idDestino) || 0)).slice(0, 6);
   document.getElementById('destinos').innerHTML = destaques.length
     ? destaques.map(d => cartaoDestino(d, porDestino.get(d.idDestino) || 0)).join('')
     : vazio('Nenhum destino ainda', 'Os destinos aparecem aqui assim que forem cadastrados.');

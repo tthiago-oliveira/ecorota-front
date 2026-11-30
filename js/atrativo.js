@@ -26,22 +26,17 @@ async function carregar() {
   document.title = `${atrativo.nome} · EcoRota`;
 
   // banner com a ilustração do tipo de lugar
-  document.getElementById('banner').insertAdjacentHTML('afterbegin', Arte.cena(atrativo.tipo || atrativo.nome, atrativo.idAtrativo));
+  document.getElementById('banner').insertAdjacentHTML('afterbegin', fotoOuArte('atrativos', atrativo.nome, atrativo.tipo || atrativo.nome, atrativo.idAtrativo));
   document.getElementById('trilha-nome').textContent = atrativo.nome;
   document.getElementById('nome').textContent = atrativo.nome;
   document.getElementById('local').innerHTML = `${icone('pin')}${esc(atrativo.nomeDestino)}${destino ? ` · ${esc(destino.nomeMunicipio)}/${esc(destino.uf)}` : ''}`;
   document.getElementById('etiquetas').innerHTML = `
     ${atrativo.tipo ? `<span class="etiqueta branca">${esc(atrativo.tipo)}</span>` : ''}
-    <span class="etiqueta branca">${icone(atrativo.exigeGuia ? 'bussola' : 'pessoas')}${atrativo.exigeGuia ? 'Visita com guia' : 'Visita livre'}</span>
-    <span class="etiqueta branca">${icone('ingresso')}${ingressoTexto(atrativo.valorIngresso)}</span>`;
+    <span class="etiqueta branca">${icone(atrativo.exigeGuia ? 'bussola' : 'pessoas')}${atrativo.exigeGuia ? 'Visita com guia' : 'Visita livre'}</span>`;
 
   // texto da visita, montado com os dados do banco
-  const gratis = Number(atrativo.valorIngresso) === 0;
   document.getElementById('descricao').textContent =
-    `${atrativo.nome} fica em ${atrativo.nomeDestino}${destino ? `, ${destino.nomeMunicipio} (${destino.uf})` : ''}. ` +
-    (atrativo.exigeGuia ? 'A visita é feita com guia credenciado, que acompanha o grupo do começo ao fim. ' : 'A visita pode ser feita sem guia, seguindo as regras do local. ') +
-    (gratis ? 'A entrada é gratuita, mas é preciso reservar o horário. ' : `O ingresso custa ${fmtMoeda(atrativo.valorIngresso)} por pessoa. `) +
-    'Cada horário recebe um grupo com tamanho limitado, para proteger o lugar e garantir uma visita tranquila.';
+    'Cada horário recebe um grupo limitado. Agende antes de ir: quando lota, fecha.';
 
   const temCoord = atrativo.latitude != null && atrativo.longitude != null;
   const mapa = temCoord ? `https://www.openstreetmap.org/?mlat=${atrativo.latitude}&mlon=${atrativo.longitude}#map=13/${atrativo.latitude}/${atrativo.longitude}` : null;
@@ -50,7 +45,6 @@ async function carregar() {
   document.getElementById('infos').innerHTML =
     info('mapa', '', 'Destino', `<a href="atrativos.html?destino=${atrativo.idDestino}">${esc(atrativo.nomeDestino)}</a>`) +
     info('pin', 'azul', 'Município', destino ? `${esc(destino.nomeMunicipio)}/${esc(destino.uf)}` : '—') +
-    info('ingresso', 'ambar', 'Ingresso por pessoa', ingressoTexto(atrativo.valorIngresso)) +
     info(atrativo.exigeGuia ? 'bussola' : 'pessoas', '', 'Guia', atrativo.exigeGuia ? 'Obrigatório' : 'Não precisa') +
     info('folha', 'azul', 'Tipo de atrativo', esc(atrativo.tipo || '—')) +
     info('globo', 'ambar', 'Localização', temCoord
@@ -92,9 +86,7 @@ async function carregarJanelas() {
 }
 
 function desenharReserva(dias) {
-  const preco = Number(atrativo.valorIngresso) === 0
-    ? '<strong>Gratuito</strong><span class="suave">reserva obrigatória</span>'
-    : `<strong>${fmtMoeda(atrativo.valorIngresso)}</strong><span class="suave">por pessoa</span>`;
+  const preco = '<strong>Agende a visita</strong><span class="suave">vagas limitadas</span>';
 
   if (!dias.length) {
     reserva.innerHTML = `<div class="preco">${preco}</div>
@@ -135,9 +127,8 @@ function desenharReserva(dias) {
       </div>
       <span class="suave pequeno" id="limite"></span>
     </div>
-    <div class="linha-total"><span>Total</span><strong id="total"></strong></div>
-    <button class="btn btn-bloco" id="reservar" type="button">${icone('ingresso')}Reservar</button>
-    <p class="nota-demo">${icone('cadeado')}A vaga fica garantida na hora. Dá para cancelar em Minha conta.</p>
+    <button class="btn btn-bloco" id="reservar" type="button">${icone('calendario')}Agendar visita</button>
+    <p class="nota-demo">${icone('cadeado')}Sem custo. Cancele quando quiser.</p>
     <div id="erro-reserva"></div>`;
 
   reserva.querySelectorAll('[data-dia]').forEach(b => b.addEventListener('click', () => {
@@ -169,8 +160,6 @@ function atualizarTotal() {
   document.getElementById('limite').textContent = escolha.janela
     ? `até ${plural(Math.min(max, 20), 'pessoa', 'pessoas')} neste horário`
     : 'escolha um horário';
-  const total = Number(atrativo.valorIngresso) * escolha.pessoas;
-  document.getElementById('total').textContent = total === 0 ? 'Gratuito' : fmtMoeda(total);
   document.getElementById('reservar').disabled = !escolha.janela;
 }
 
@@ -202,21 +191,20 @@ async function reservar(evento) {
 function mostrarRecibo(r) {
   const item = r.itens[0];
   abrirModal({
-    titulo: 'Reserva confirmada',
+    titulo: 'Visita agendada',
     largura: 'pequena',
     html: `
       <div class="sucesso-icone">${icone('check')}</div>
       <div class="recibo">
-        <div class="codigo"><span class="suave pequeno">Código da reserva</span><strong>#${String(r.idReserva).padStart(5, '0')}</strong></div>
+        <div class="codigo"><span class="suave pequeno">Código</span><strong>#${String(r.idReserva).padStart(5, '0')}</strong></div>
         <div class="recibo-linha"><span class="suave">Atrativo</span><strong>${esc(item.nomeAtrativo)}</strong></div>
         <div class="recibo-linha"><span class="suave">Data</span><strong>${fmtDataLonga(item.dataVisita)}</strong></div>
         <div class="recibo-linha"><span class="suave">Horário</span><strong>${fmtHora(item.horaInicio)}</strong></div>
         <div class="recibo-linha"><span class="suave">Pessoas</span><strong>${item.qtdPessoas}</strong></div>
-        <div class="recibo-linha"><span class="suave">Total</span><strong>${Number(r.valorTotal) === 0 ? 'Gratuito' : fmtMoeda(r.valorTotal)}</strong></div>
-        <a class="btn btn-bloco" href="conta.html#reservas">${icone('ingresso')}Ver minhas reservas</a>
+        <a class="btn btn-bloco" href="conta.html#reservas">${icone('calendario')}Ver meus agendamentos</a>
       </div>`,
   });
-  toast('Reserva confirmada! Boa viagem.');
+  toast('Visita agendada!');
 }
 
 // ---------------------------------------------------------------- capacidade de carga do dia escolhido

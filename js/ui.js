@@ -149,17 +149,21 @@ function iconeFornecedor(tipo) {
   return achado ? achado[1] : 'loja';
 }
 
-// ---------------------------------------------------------------- sessão do viajante (sem senha: demonstração)
+// ---------------------------------------------------------------- sessão do usuário (login com e-mail e senha)
 const sessao = {
   chave: 'ecorota.viajante',
   atual() {
     try { return JSON.parse(localStorage.getItem(this.chave)); } catch { return null; }
   },
-  entrar(v) {
-    try { localStorage.setItem(this.chave, JSON.stringify({ idViajante: v.idViajante, nome: v.nome, email: v.email })); } catch { /* sem armazenamento */ }
+  // r = resposta da API: { token, viajante }
+  entrar(r) {
+    const v = r.viajante;
+    try { localStorage.setItem(this.chave, JSON.stringify({ idViajante: v.idViajante, nome: v.nome, email: v.email, papel: v.papel, token: r.token })); } catch { /* sem armazenamento */ }
     montarUsuario();
     document.dispatchEvent(new CustomEvent('sessao', { detail: v }));
+    return this.atual();
   },
+  admin() { return this.atual()?.papel === 'admin'; },
   sair() {
     try { localStorage.removeItem(this.chave); } catch { /* sem armazenamento */ }
     montarUsuario();
@@ -169,11 +173,12 @@ const sessao = {
   async validar() {
     const v = this.atual();
     if (!v) return null;
+    if (!v.token) { this.sair(); return null; }
     try {
-      return await api(`/viajantes/${v.idViajante}`);
+      return await api('/auth/eu');
     } catch (erro) {
-      if (erro.status === 404) this.sair();
-      return erro.status === 404 ? null : v;
+      if (erro.status === 401 || erro.status === 404) { this.sair(); return null; }
+      return v;
     }
   },
 };
@@ -218,9 +223,9 @@ function montarLayout(paginaAtual, { transparente = false } = {}) {
       <div><h4>Explorar</h4>
         <a href="destinos.html">Destinos</a><a href="atrativos.html">Atrativos</a><a href="fornecedores.html">Fornecedores</a><a href="pegada.html">Pegada de carbono</a></div>
       <div><h4>Para você</h4>
-        <a href="conta.html">Minha conta</a><a href="conta.html#reservas">Minhas reservas</a><a href="pegada.html#viagens">Minhas viagens</a></div>
+        <a href="conta.html">Minha conta</a><a href="conta.html#reservas">Minhas visitas</a><a href="pegada.html#viagens">Minhas viagens</a></div>
       <div><h4>EcoRota</h4>
-        <a href="sobre.html">Sobre nós</a><a href="sobre.html#selo">Selo EcoRota</a><a href="sobre.html#perguntas">Perguntas frequentes</a><a href="gestor.html">Área do gestor</a></div>
+        <a href="sobre.html">Sobre nós</a><a href="sobre.html#selo">Selo EcoRota</a><a href="sobre.html#perguntas">Perguntas frequentes</a>${sessao.admin() ? '<a href="gestor.html">Área do gestor</a>' : ''}</div>
     </div>
     <div class="rodape-base">
       <span>© ${new Date().getFullYear()} EcoRota · Projeto acadêmico de Banco de Dados · Universidade Anhembi Morumbi</span>
@@ -277,7 +282,7 @@ function montarUsuario() {
       <summary><span class="avatar">${esc(iniciais(v.nome))}</span><span class="nome-curto">${esc(v.nome.split(' ')[0])}</span></summary>
       <div class="conta-lista">
         <a href="conta.html">${icone('usuario')}Minha conta</a>
-        <a href="conta.html#reservas">${icone('ingresso')}Minhas reservas</a>
+        <a href="conta.html#reservas">${icone('ingresso')}Minhas visitas</a>
         <a href="pegada.html#viagens">${icone('pegada')}Minhas viagens</a>
         <button id="sair">${icone('sair')}Sair</button>
       </div>
@@ -323,36 +328,37 @@ function abrirModal({ titulo, html, largura = 'media', aoFechar }) {
   return d;
 }
 
-// Pede para o viajante entrar (ou criar conta). Devolve o viajante ou null.
-function exigirLogin(motivo = '') {
+// Pede para o usuário entrar (ou criar conta) com e-mail e senha. Devolve o usuário ou null.
+function exigirLogin(motivo = '', { soAdmin = false } = {}) {
   const atual = sessao.atual();
-  if (atual) return Promise.resolve(atual);
+  if (atual && (!soAdmin || atual.papel === 'admin')) return Promise.resolve(atual);
   return new Promise(resolver => {
     let resolvido = false;
     const fim = v => { if (!resolvido) { resolvido = true; resolver(v); } };
     const d = abrirModal({
-      titulo: 'Entrar no EcoRota',
+      titulo: soAdmin ? 'Entrar como administrador' : 'Entrar no EcoRota',
       largura: 'pequena',
       aoFechar: () => fim(null),
       html: `
         ${motivo ? `<p class="modal-motivo">${icone('info')}${esc(motivo)}</p>` : ''}
-        <div class="abas abas-compactas" role="tablist">
+        ${soAdmin ? '' : `<div class="abas abas-compactas" role="tablist">
           <button role="tab" class="ativa" data-aba="entrar">Já tenho conta</button>
           <button role="tab" data-aba="criar">Criar conta</button>
-        </div>
+        </div>`}
         <form id="f-entrar" class="form">
           <label class="campo">E-mail<input name="email" type="email" required autocomplete="email" placeholder="voce@exemplo.com"></label>
+          <label class="campo">Senha<input name="senha" type="password" required autocomplete="current-password"></label>
           <button class="btn btn-bloco" type="submit">Entrar</button>
-          <div id="rapido" class="acesso-rapido"></div>
         </form>
         <form id="f-criar" class="form" hidden>
           <label class="campo">Nome completo<input name="nome" required maxlength="120" autocomplete="name"></label>
           <label class="campo">E-mail<input name="email" type="email" required maxlength="150" autocomplete="email"></label>
           <label class="campo">CPF <span class="opcional">opcional</span>
             <input name="cpf" inputmode="numeric" maxlength="14" placeholder="Somente números"></label>
+          <label class="campo">Senha <span class="opcional">mínimo 8 caracteres</span><input name="senha" type="password" required minlength="8" maxlength="72" autocomplete="new-password"></label>
+          <label class="campo">Repita a senha<input name="senha2" type="password" required minlength="8" maxlength="72" autocomplete="new-password"></label>
           <button class="btn btn-bloco" type="submit">Criar conta</button>
-        </form>
-        <p class="nota-demo">${icone('cadeado')}Acesso de demonstração: o EcoRota ainda não usa senha.</p>`,
+        </form>`,
     });
 
     const fEntrar = d.querySelector('#f-entrar');
@@ -363,34 +369,30 @@ function exigirLogin(motivo = '') {
       fCriar.hidden = b.dataset.aba !== 'criar';
     }));
 
-    const concluir = v => { sessao.entrar(v); toast(`Olá, ${v.nome.split(' ')[0]}!`); fim(v); d.fechar(); };
-
-    // acesso rápido com os viajantes de demonstração
-    api('/viajantes').then(lista => {
-      if (!lista.length) return;
-      d.querySelector('#rapido').innerHTML = `<span>Acesso rápido</span>` + lista.slice(0, 4).map(v =>
-        `<button type="button" class="chip" data-id="${v.idViajante}"><span class="avatar avatar-mini">${esc(iniciais(v.nome))}</span>${esc(v.nome.split(' ')[0])}</button>`).join('');
-      d.querySelectorAll('#rapido [data-id]').forEach(b => b.addEventListener('click', () => concluir(lista.find(v => String(v.idViajante) === b.dataset.id))));
-    }).catch(() => {});
+    const concluir = r => {
+      const v = sessao.entrar(r);
+      toast(`Olá, ${v.nome.split(' ')[0]}!`);
+      fim(v); d.fechar();
+      if (v.papel === 'admin' && !location.pathname.endsWith('gestor.html')) location.reload();
+    };
 
     fEntrar.addEventListener('submit', async e => {
       e.preventDefault();
       limparErros(fEntrar);
-      const email = fEntrar.email.value.trim().toLowerCase();
       try {
-        const v = (await api('/viajantes')).find(x => x.email.toLowerCase() === email);
-        if (!v) return mostrarErros(fEntrar, { email: 'Não achamos esse e-mail. Que tal criar uma conta?' });
-        concluir(v);
-      } catch (erro) { mostrarErros(fEntrar, erro.campos, erro.message); }
+        const r = await api('/auth/login', { corpo: { email: fEntrar.email.value.trim(), senha: fEntrar.senha.value } });
+        if (soAdmin && r.viajante.papel !== 'admin') return mostrarErros(fEntrar, null, 'Esta conta não é de administrador.');
+        concluir(r);
+      } catch (erro) { mostrarErros(fEntrar, erro.campos, erro.campos ? '' : erro.message); }
     });
 
     fCriar.addEventListener('submit', async e => {
       e.preventDefault();
       limparErros(fCriar);
+      if (fCriar.senha.value !== fCriar.senha2.value) return mostrarErros(fCriar, { senha2: 'As senhas não são iguais' });
       const cpf = fCriar.cpf.value.replace(/\D/g, '');
       try {
-        const v = await api('/viajantes', { corpo: { nome: fCriar.nome.value.trim(), email: fCriar.email.value.trim(), cpf: cpf || null } });
-        concluir(v);
+        concluir(await api('/auth/cadastro', { corpo: { nome: fCriar.nome.value.trim(), email: fCriar.email.value.trim(), cpf: cpf || null, senha: fCriar.senha.value } }));
       } catch (erro) {
         const campo = /e-mail/i.test(erro.message) ? 'email' : /cpf/i.test(erro.message) ? 'cpf' : null;
         mostrarErros(fCriar, erro.campos || (campo ? { [campo]: erro.message } : null), erro.campos || campo ? '' : erro.message);

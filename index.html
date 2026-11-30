@@ -18,9 +18,8 @@
       <div class="container">
         <div class="capa-texto">
           <span class="sobretitulo entrar-1">Turismo sustentável no Brasil</span>
-          <h1 class="entrar-2">Viaje para lugares incríveis e <em>ajude a mantê-los assim</em>.</h1>
-          <p class="lead entrar-3">Reserve atrativos com vagas controladas, escolha fornecedores com o Selo EcoRota
-            e descubra a pegada de carbono da sua viagem.</p>
+          <h1 class="entrar-2">Viaje sem deixar <em>marcas</em>.</h1>
+          <p class="lead entrar-3">Visitas com vagas limitadas. Empresas com prova de sustentabilidade.</p>
           <form class="busca-capa entrar-4" action="atrativos.html">
             <label><span data-icone="busca"></span><span class="sr">Buscar</span>
               <input name="busca" placeholder="Para onde você quer ir? Ex.: gruta, praia" autocomplete="off"></label>
@@ -46,13 +45,66 @@
 
     <div class="container" id="aviso-banco"></div>
 
+    <!-- impacto real do turismo sem limite (fotos reais, Wikimedia Commons) -->
+    <section class="impacto">
+      <div class="container">
+        <div class="titulo-secao centro" data-revelar>
+          <span class="sobretitulo">Por que limitar?</span>
+          <h2>O turismo sem controle deixa marcas</h2>
+          <p class="impacto-sub">Lixo, lotação e descuido não ficam só na paisagem. Chegam aos animais.</p>
+        </div>
+        <div class="impacto-grade6">
+          <figure class="impacto-foto grande" data-revelar>
+            <img src="img/impacto/albatroz.jpg" alt="Filhote de albatroz morto com o estômago cheio de plástico" loading="lazy">
+            <figcaption><strong>Plástico no estômago</strong><span>Albatrozes confundem tampinhas e isqueiros com comida e alimentam os filhotes com eles.</span></figcaption>
+            <small class="credito">Chris Jordan / USFWS · domínio público</small>
+          </figure>
+          <figure class="impacto-foto" data-revelar>
+            <img src="img/impacto/tartaruga.jpg" alt="Tartaruga-verde presa em rede de pesca abandonada" loading="lazy">
+            <figcaption><strong>Presa na rede</strong><span>Redes e linhas abandonadas prendem tartarugas, que morrem sem conseguir subir para respirar.</span></figcaption>
+            <small class="credito">NOAA · domínio público</small>
+          </figure>
+          <figure class="impacto-foto" data-revelar>
+            <img src="img/impacto/foca.jpg" alt="Foca-monge com uma corda apertando o corpo" loading="lazy">
+            <figcaption><strong>Corda que corta</strong><span>Uma corda solta no mar vira um laço. A foca cresce e a corda aperta.</span></figcaption>
+            <small class="credito">NOAA Fisheries / Ilana Nimz · domínio público</small>
+          </figure>
+          <figure class="impacto-foto" data-revelar>
+            <img src="img/impacto/lixo-praia.jpg" alt="Praia coberta de garrafas e plástico" loading="lazy">
+            <figcaption><strong>A praia vira lixão</strong><span>O que fica na areia a maré leva para o mar.</span></figcaption>
+            <small class="credito">Muntaka Chasant · CC BY-SA 4.0</small>
+          </figure>
+          <figure class="impacto-foto" data-revelar>
+            <img src="img/impacto/garca.jpg" alt="Garça engolindo um peixe dentro de um saco plástico" loading="lazy">
+            <figcaption><strong>Comida embalada</strong><span>Uma garça tenta engolir um peixe preso num saco plástico.</span></figcaption>
+            <small class="credito">Andrea Westmoreland · CC BY-SA 2.0</small>
+          </figure>
+          <figure class="impacto-foto larga" data-revelar>
+            <img src="img/impacto/multidao.jpg" alt="Multidão de turistas numa ponte" loading="lazy">
+            <figcaption><strong>Gente demais</strong><span>Lotação pisa a trilha, espanta a fauna e acaba com o lugar.</span></figcaption>
+            <small class="credito">Henry Mühlpfordt · CC BY-SA 3.0</small>
+          </figure>
+          <figure class="impacto-foto" data-revelar>
+            <img src="img/impacto/coral.jpg" alt="Coral branqueado no fundo do mar" loading="lazy">
+            <figcaption><strong>Coral branco</strong><span>Pisoteio e protetor solar comum estressam o coral, que embranquece.</span></figcaption>
+            <small class="credito">NOAA · domínio público</small>
+          </figure>
+        </div>
+        <div class="impacto-respostas">
+          <div data-revelar><strong>Lotação</strong><span>→ vagas limitadas por horário</span></div>
+          <div data-revelar><strong>Lixo</strong><span>→ selo exige separar o lixo</span></div>
+          <div data-revelar><strong>Fauna</strong><span>→ visita com guia onde é frágil</span></div>
+        </div>
+        <p class="impacto-fonte">Fotos reais do Wikimedia Commons, com crédito de cada autor.</p>
+      </div>
+    </section>
+
     <section class="secao">
       <div class="container">
         <div class="linha-titulo">
           <div class="titulo-secao" data-revelar>
             <span class="sobretitulo">Destinos em destaque</span>
             <h2>Natureza que vale a viagem</h2>
-            <p>Lugares com regras claras de visitação, para que continuem lindos para quem vem depois.</p>
           </div>
           <a class="link-seta" href="destinos.html" data-revelar>Ver todos os destinos <span data-icone="seta"></span></a>
         </div>
@@ -65,23 +117,22 @@
         <div class="titulo-secao centro" data-revelar>
           <span class="sobretitulo">Como funciona</span>
           <h2>Três passos para uma viagem de baixo impacto</h2>
-          <p>Do planejamento à volta para casa, o EcoRota ajuda você a escolher bem.</p>
         </div>
         <div class="passos">
           <article class="passo" data-revelar>
             <span class="icone-redondo"><span data-icone="mapa"></span></span>
             <h3>Escolha o destino</h3>
-            <p>Veja os atrativos de cada destino, o valor do ingresso e se a visita exige guia credenciado.</p>
+            <p>Veja os atrativos e as regras de cada lugar.</p>
           </article>
           <article class="passo" data-revelar>
-            <span class="icone-redondo azul"><span data-icone="ingresso"></span></span>
-            <h3>Reserve dentro da cota</h3>
-            <p>Cada horário tem um limite de visitantes. Quando ele acaba, a reserva fecha, e o lugar não fica lotado.</p>
+            <span class="icone-redondo azul"><span data-icone="calendario"></span></span>
+            <h3>Agende dentro do limite</h3>
+            <p>Cada horário tem vagas contadas. Lotou, fechou.</p>
           </article>
           <article class="passo" data-revelar>
             <span class="icone-redondo ambar"><span data-icone="pegada"></span></span>
             <h3>Viaje e meça sua pegada</h3>
-            <p>Registre os trechos da viagem e veja quanto CO₂ cada um emite, para escolher o transporte com menos impacto.</p>
+            <p>Veja o CO₂ de cada trecho da viagem.</p>
           </article>
         </div>
       </div>
@@ -93,7 +144,6 @@
           <div class="titulo-secao" data-revelar>
             <span class="sobretitulo">Para visitar</span>
             <h2>Atrativos com vagas abertas</h2>
-            <p>Grutas, rios de água cristalina, praias e trilhas, com horários e vagas atualizados.</p>
           </div>
           <a class="link-seta" href="atrativos.html" data-revelar>Ver todos os atrativos <span data-icone="seta"></span></a>
         </div>
@@ -107,8 +157,7 @@
           <div>
             <span class="sobretitulo">Selo EcoRota</span>
             <h2>Sustentabilidade que dá para conferir</h2>
-            <p>O selo só é concedido depois de uma auditoria critério por critério, com a prova de cada prática.
-              Fornecedores com o selo aparecem primeiro na busca.</p>
+            <p>Só ganha quem prova, critério por critério.</p>
             <ul class="lista-check" id="selo-pontos"></ul>
             <a class="btn btn-lima" href="fornecedores.html?selo=1">Ver fornecedores com o selo <span data-icone="seta"></span></a>
           </div>
@@ -122,8 +171,7 @@
         <div data-revelar>
           <span class="sobretitulo">Pegada de carbono</span>
           <h2>Quanto CO₂ a sua viagem emite?</h2>
-          <p class="suave">Escolha o meio de transporte e a distância. O cálculo usa os fatores de emissão cadastrados
-            no EcoRota, com o ano e a fonte de cada um.</p>
+          <p class="suave">Escolha o transporte e a distância.</p>
           <a class="btn" href="pegada.html">Planejar minha viagem <span data-icone="seta"></span></a>
         </div>
         <div class="calc-caixa" id="calculadora" data-revelar></div>
@@ -134,7 +182,7 @@
       <div class="container">
         <div class="chamada" id="chamada" data-revelar>
           <h2>Pronto para viajar melhor?</h2>
-          <p>Encontre o seu próximo destino e garanta a vaga no horário que preferir.</p>
+          <p>Escolha o destino e agende a visita.</p>
           <div class="botoes">
             <a class="btn btn-lima" href="atrativos.html">Explorar atrativos</a>
             <a class="btn btn-claro" href="sobre.html">Conhecer a EcoRota</a>
@@ -149,6 +197,7 @@
   <script src="js/api.js"></script>
   <script src="js/ui.js"></script>
   <script src="js/arte.js"></script>
+  <script src="js/fotos.js"></script>
   <script src="js/componentes.js"></script>
   <script src="js/demo.js"></script>
   <script src="js/inicio.js"></script>

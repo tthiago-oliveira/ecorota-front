@@ -5,8 +5,7 @@
 // =====================================================================
 montarLayout('sobre');
 
-document.getElementById('moldura').insertAdjacentHTML('afterbegin', Arte.cena('rio', 9));
-document.getElementById('chamada').insertAdjacentHTML('afterbegin', Arte.cena('praia', 8));
+document.getElementById('chamada').insertAdjacentHTML('afterbegin', fotoOuArte('destinos', 'Arquipélago de Fernando de Noronha', 'praia', 8, 'fundo-chamada'));
 
 const EIXOS = {
   ambiental: ['Ambiental', 'folha', ''],

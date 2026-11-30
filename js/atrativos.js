@@ -11,7 +11,6 @@ const campos = {
   destino: document.getElementById('destino'),
   tipo: document.getElementById('tipo'),
   ordem: document.getElementById('ordem'),
-  gratis: document.getElementById('gratis'),
 };
 let destinos = [];
 let atrativos = [];
@@ -58,7 +57,7 @@ async function buscar() {
   document.getElementById('titulo').textContent = destino ? destino.nome : 'O que fazer';
   document.getElementById('subtitulo').textContent = destino
     ? `${destino.nomeMunicipio}/${destino.uf}${destino.tipo ? ` · ${destino.tipo}` : ''}. Escolha um atrativo para ver os horários e reservar.`
-    : 'Grutas, rios de água cristalina, praias e trilhas. Cada horário tem um número limitado de vagas, para o lugar nunca ficar lotado.';
+    : 'Vagas limitadas em cada horário.';
   mostrar();
 }
 
@@ -68,17 +67,16 @@ function mostrar() {
   const chave = a => { const p = proximas.get(a.idAtrativo); return p ? p.dataVisita + p.horaInicio : '9999'; };
   const ordens = {
     vaga: (a, b) => chave(a).localeCompare(chave(b)) || a.nome.localeCompare(b.nome, 'pt-BR'),
-    preco: (a, b) => Number(a.valorIngresso) - Number(b.valorIngresso) || a.nome.localeCompare(b.nome, 'pt-BR'),
     nome: porNome('nome'),
   };
 
   const visiveis = atrativos
     .filter(a => !campos.tipo.value || a.tipo === campos.tipo.value)
-    .filter(a => !campos.gratis.checked || Number(a.valorIngresso) === 0)
+    
     .filter(a => !termo || semAcento(`${a.nome} ${a.tipo || ''} ${a.nomeDestino}`).includes(termo))
     .sort(ordens[campos.ordem.value]);
 
-  const filtrando = campos.busca.value || campos.destino.value || campos.tipo.value || campos.gratis.checked;
+  const filtrando = campos.busca.value || campos.destino.value || campos.tipo.value;
   document.getElementById('limpar').hidden = !filtrando;
   document.getElementById('resumo').textContent = plural(visiveis.length, 'atrativo', 'atrativos') +
     (filtrando ? ' com esses filtros' : '');
@@ -99,13 +97,12 @@ function mostrar() {
 campos.busca.addEventListener('input', mostrar);
 campos.tipo.addEventListener('change', mostrar);
 campos.ordem.addEventListener('change', mostrar);
-campos.gratis.addEventListener('change', mostrar);
+
 campos.destino.addEventListener('change', buscar);
 document.getElementById('filtros').addEventListener('submit', e => e.preventDefault());
 document.getElementById('limpar').addEventListener('click', () => {
   campos.busca.value = '';
   campos.tipo.value = '';
-  campos.gratis.checked = false;
   if (campos.destino.value) { campos.destino.value = ''; buscar(); } else mostrar();
 });
 

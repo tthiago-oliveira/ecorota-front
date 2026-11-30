@@ -22,11 +22,15 @@ class ErroApi extends Error {
 //   api('/reservas', { corpo: {...} })                  POST
 //   api('/reservas/3/cancelar', { metodo: 'PATCH' })    PATCH
 async function api(caminho, { metodo, corpo } = {}) {
-  const opcoes = { method: metodo || (corpo === undefined ? 'GET' : 'POST') };
+  const opcoes = { method: metodo || (corpo === undefined ? 'GET' : 'POST'), headers: {} };
   if (corpo !== undefined) {
-    opcoes.headers = { 'Content-Type': 'application/json' };
+    opcoes.headers['Content-Type'] = 'application/json';
     opcoes.body = JSON.stringify(corpo);
   }
+  // token da sessão (login com senha): a API usa para saber quem é o usuário e se é administrador
+  let token = null;
+  try { token = JSON.parse(localStorage.getItem('ecorota.viajante'))?.token; } catch { /* sem armazenamento */ }
+  if (token) opcoes.headers['Authorization'] = 'Bearer ' + token;
 
   let resposta;
   try {
@@ -42,6 +46,11 @@ async function api(caminho, { metodo, corpo } = {}) {
   try { dados = texto ? JSON.parse(texto) : null; } catch { /* resposta sem JSON */ }
 
   if (!resposta.ok) {
+    // sessão vencida ou inválida: sai da conta para o usuário entrar de novo
+    if (resposta.status === 401 && token && !caminho.startsWith('/auth/')) {
+      try { localStorage.removeItem('ecorota.viajante'); } catch { /* sem armazenamento */ }
+      if (typeof montarUsuario === 'function') montarUsuario();
+    }
     // GlobalExceptionHandler da API: { status, erro, mensagem, campos }
     // erros padrão do Spring:        { status, error, message, path }
     const mensagem = dados?.mensagem || dados?.message || dados?.erro || dados?.error || `Erro ${resposta.status}`;

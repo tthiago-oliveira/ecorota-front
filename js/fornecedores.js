@@ -77,8 +77,8 @@ function abrirCadastro(proprio) {
     titulo: proprio ? 'Cadastrar meu negócio' : 'Indicar um fornecedor',
     html: `
       <p class="modal-motivo">${icone('info')}${proprio
-        ? 'O perfil já nasce reivindicado: você poderá responder às avaliações e pedir o Selo EcoRota.'
-        : 'Conhece um negócio que ainda não está aqui? Crie o perfil para que outros viajantes possam avaliá-lo.'}</p>
+        ? 'Você já poderá responder e pedir o selo.'
+        : 'Crie o perfil para que outros possam avaliar.'}</p>
       <form class="form-2" id="f-fornecedor" style="margin-top:16px">
         <label class="campo inteiro">Nome do negócio<input name="nomeFantasia" required maxlength="150" placeholder="Ex.: Pousada Recanto Verde"></label>
         <label class="campo">Tipo
