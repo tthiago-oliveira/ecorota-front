@@ -13,6 +13,7 @@ let dados = {};
 let aba = (location.hash || '#visao').slice(1);
 let certAberta = null;      // pedido do selo em auditoria
 let atrativoHorarios = null;
+let diaPresenca = null;       // dia escolhido na aba Presença
 
 async function recarregar() {
   const nomes = ['municipios', 'destinos', 'atrativos', 'capacidades-carga', 'janelas-visitacao', 'reservas', 'fornecedores',
@@ -283,6 +284,42 @@ function horarios() {
 }
 
 // ---------------------------------------------------------------- cadastros
+// ---------------------------------------------------------------- presença (check-in na entrada)
+// Rota: PATCH /api/reservas/itens/{id}/presenca
+function presenca() {
+  const linhas = dados.reservas.filter(r => r.status === 'confirmada')
+    .flatMap(r => r.itens.map(i => ({ ...i, nomeViajante: r.nomeViajante })))
+    .sort((a, b) => (a.dataVisita + a.horaInicio).localeCompare(b.dataVisita + b.horaInicio));
+  if (!linhas.length) { conteudo.innerHTML = vazio('Nenhuma visita agendada', 'Quando alguém agendar, a visita aparece aqui para marcar a presença.'); return; }
+  const hoje = hojeISO();
+  const dias = [...new Set(linhas.map(l => l.dataVisita))];
+  if (!dias.includes(diaPresenca)) diaPresenca = dias.find(d => d >= hoje) || dias[dias.length - 1];
+  const doDia = linhas.filter(l => l.dataVisita === diaPresenca);
+  const botao = (l, valor, texto, classe) => `<button type="button" class="btn btn-mini ${l.presenca === valor ? classe : 'btn-contorno'}" data-item="${l.idItem}" data-presenca="${valor}">${texto}</button>`;
+
+  conteudo.innerHTML = `
+    <section class="cartao" data-revelar>
+      <h3>Presença nas visitas</h3>
+      <p class="suave pequeno">Marque na entrada quem veio. Quem falta 2 vezes sem cancelar, em 30 dias, fica 30 dias sem poder agendar.</p>
+      <label class="campo">Dia<select id="sel-dia">${dias.map(d => `<option value="${d}" ${d === diaPresenca ? 'selected' : ''}>${fmtDiaSemana(d)}, ${fmtData(d)}</option>`).join('')}</select></label>
+      <div class="tabela-rolagem"><table class="tabela">
+        <thead><tr><th>Horário</th><th>Atrativo</th><th>Viajante</th><th class="num">Pessoas</th><th>Presença</th></tr></thead>
+        <tbody>${doDia.map(l => `<tr><td>${fmtHora(l.horaInicio)}</td><td>${esc(l.nomeAtrativo)}</td><td>${esc(l.nomeViajante)}</td><td class="num">${l.qtdPessoas}</td>
+          <td><div class="presenca-botoes">${botao(l, 'compareceu', 'Compareceu', '')}${botao(l, 'faltou', 'Faltou', 'btn-perigo')}</div></td></tr>`).join('')}</tbody>
+      </table></div>
+    </section>`;
+
+  document.getElementById('sel-dia').addEventListener('change', e => { diaPresenca = e.target.value; presenca(); revelar(conteudo); });
+  conteudo.querySelectorAll('[data-presenca]').forEach(b => b.addEventListener('click', async () => {
+    try {
+      await comBotao(b, () => api(`/reservas/itens/${b.dataset.item}/presenca`, { metodo: 'PATCH', corpo: { presenca: b.dataset.presenca } }));
+      toast(b.dataset.presenca === 'faltou' ? 'Falta registrada.' : 'Presença registrada.');
+      await recarregar();
+      abrirAba('presenca');
+    } catch (erro) { toast(erro.message, 'erro'); }
+  }));
+}
+
 function cadastros() {
   const d = dados;
   conteudo.innerHTML = `
@@ -422,7 +459,7 @@ function criterios() {
   });
 }
 
-const PARTES = { visao, selos, horarios, cadastros, emissoes, criterios };
+const PARTES = { visao, selos, horarios, presenca, cadastros, emissoes, criterios };
 
 document.querySelectorAll('#menu-painel [data-aba]').forEach(b => b.addEventListener('click', () => {
   if (b.dataset.aba === 'selos') certAberta = null;

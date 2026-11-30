@@ -186,12 +186,13 @@ const DEMO = {
     ['social', 'Divulga o território corretamente (município e comunidade)', 1, false],
     ['economico', 'Compra de produtores e fornecedores locais', 2, false],
     ['gestao', 'Tem certificação de sustentabilidade de outra entidade (ex.: NBR 15401, Green Key, Biosphere)', 2, false],
+    ['gestao', 'O guia orienta o grupo sobre as boas práticas e confere antes de cada visita', 3, true],
   ],
-  // [fornecedor, número, dias da emissão (a partir de hoje), dias da validade, critérios atendidos (1 a 9), status]
+  // [fornecedor, número, dias da emissão (a partir de hoje), dias da validade, critérios atendidos (1 a 10), status]
   certificacoes: [
-    [0, 'ECO-{ano}-0001', -60, 305, [1, 2, 3, 4, 5, 6, 8, 9], 'verificada'],
-    [5, 'ECO-{ano}-0002', -120, 245, [1, 2, 3, 4, 6, 8], 'verificada'],
-    [3, 'ECO-{anoAnterior}-0001', -400, -35, [1, 2, 3, 4, 5, 6], 'verificada'],
+    [0, 'ECO-{ano}-0001', -60, 305, [1, 2, 3, 4, 5, 6, 8, 9, 10], 'verificada'],
+    [5, 'ECO-{ano}-0002', -120, 245, [1, 2, 3, 4, 6, 8, 10], 'verificada'],
+    [3, 'ECO-{anoAnterior}-0001', -400, -35, [1, 2, 3, 4, 5, 6, 10], 'verificada'],
     [3, 'ECO-{ano}-0003', -5, 360, null, 'em_analise'],
     [1, 'ECO-{ano}-0004', -3, 362, null, 'em_analise'],
   ],
@@ -294,7 +295,7 @@ async function carregarDemonstracao(aoProgredir = () => {}) {
     const atrativo = itens[0][0].split('|')[0];
     const achada = tReservas.find(r => r.idViajante === viajante.idViajante && (r.itens || []).some(i => i.nomeAtrativo === atrativo));
     if (achada) { passo(`/reservas → ${viajante.nome}, ${atrativo} (já existia)`); continue; }
-    const r = await post('/reservas', { idViajante: viajante.idViajante, itens: itens.map(([chave, qtd]) => ({ idJanela: janelas[chave].idJanela, qtdPessoas: qtd })) });
+    const r = await post('/reservas', { idViajante: viajante.idViajante, itens: itens.map(([chave, qtd]) => ({ idJanela: janelas[chave].idJanela, qtdPessoas: qtd })), aceiteRegras: true });
     passo(`POST /reservas → ${r.nomeViajante}, ${fmtMoeda(r.valorTotal)}`);
   }
 

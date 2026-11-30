@@ -10,7 +10,18 @@ const reserva = document.getElementById('reserva');
 let atrativo = null;
 let janelas = [];          // horários de hoje em diante
 let capacidades = [];
-const escolha = { dia: null, janela: null, pessoas: 1 };
+const escolha = { dia: null, janela: null, pessoas: 1, aceite: new Set() };
+
+// Boas práticas: o viajante só agenda depois de marcar cada compromisso (mudam conforme o tipo do lugar)
+function regrasDoAtrativo(a) {
+  const tipo = (a.tipo || '').toLowerCase();
+  const especifica = /praia|piscina|flutua|balne|lago|rio|cachoeira|fervedouro|snorkel|ilha/.test(tipo)
+    ? 'Entrar na água só com protetor solar biodegradável e sem tocar nos animais e nas plantas.'
+    : /gruta|arqueol|rochosa/.test(tipo) ? 'Não tocar nas formações nem nas pinturas e seguir o guia.'
+    : /fauna/.test(tipo) ? 'Fazer silêncio, manter distância e nunca dar comida aos animais.'
+    : 'Ficar na trilha marcada e não levar nada da natureza para casa.';
+  return ['Chegar no horário ou cancelar antes, para liberar a vaga.', 'Levar todo o meu lixo de volta.', especifica];
+}
 
 async function carregar() {
   if (!idAtrativo) return erroPagina('Nenhum atrativo foi escolhido.', 'Volte para a lista e escolha um atrativo.');
@@ -127,6 +138,11 @@ function desenharReserva(dias) {
       </div>
       <span class="suave pequeno" id="limite"></span>
     </div>
+    <fieldset class="aceite-regras">
+      <legend>Eu me comprometo a:</legend>
+      ${regrasDoAtrativo(atrativo).map((r, k) => `<label><input type="checkbox" data-regra="${k}" ${escolha.aceite.has(k) ? 'checked' : ''}><span>${esc(r)}</span></label>`).join('')}
+      <small>${icone('alerta')}Quem falta 2 vezes sem cancelar fica 30 dias sem poder agendar.</small>
+    </fieldset>
     <button class="btn btn-bloco" id="reservar" type="button">${icone('calendario')}Agendar visita</button>
     <p class="nota-demo">${icone('cadeado')}Sem custo. Cancele quando quiser.</p>
     <div id="erro-reserva"></div>`;
@@ -146,6 +162,10 @@ function desenharReserva(dias) {
     escolha.pessoas += Number(b.dataset.pessoas);
     atualizarTotal();
   }));
+  reserva.querySelectorAll('[data-regra]').forEach(c => c.addEventListener('change', () => {
+    if (c.checked) escolha.aceite.add(Number(c.dataset.regra)); else escolha.aceite.delete(Number(c.dataset.regra));
+    atualizarTotal();
+  }));
   document.getElementById('reservar').addEventListener('click', reservar);
   atualizarTotal();
 }
@@ -160,7 +180,7 @@ function atualizarTotal() {
   document.getElementById('limite').textContent = escolha.janela
     ? `até ${plural(Math.min(max, 20), 'pessoa', 'pessoas')} neste horário`
     : 'escolha um horário';
-  document.getElementById('reservar').disabled = !escolha.janela;
+  document.getElementById('reservar').disabled = !escolha.janela || escolha.aceite.size < regrasDoAtrativo(atrativo).length;
 }
 
 async function reservar(evento) {
@@ -173,19 +193,23 @@ async function reservar(evento) {
 
   const janela = escolha.janela;
   const pessoas = escolha.pessoas;
+  let mensagemErro = '';
   try {
     // o back-end trava o horário, confere as vagas e grava tudo numa transação
     const r = await comBotao(botao, () => api('/reservas', {
-      corpo: { idViajante: viajante.idViajante, itens: [{ idJanela: janela.idJanela, qtdPessoas: pessoas }] },
+      corpo: { idViajante: viajante.idViajante, itens: [{ idJanela: janela.idJanela, qtdPessoas: pessoas }], aceiteRegras: true },
     }));
     mostrarRecibo(r);
     escolha.janela = null;
     escolha.pessoas = 1;
+    escolha.aceite = new Set();
   } catch (erro) {
-    caixaErro.innerHTML = `<p class="erro-form">${icone('alerta')}<span>${esc(erro.message)}</span></p>`;
+    mensagemErro = erro.message;
     if (erro.status === 404 && /viajante/i.test(erro.message)) sessao.sair();
   }
   await carregarJanelas();
+  // o cartão é redesenhado ao recarregar os horários: o erro (ex.: bloqueio por faltas) é mostrado depois
+  if (mensagemErro) document.getElementById('erro-reserva').innerHTML = `<p class="erro-form">${icone('alerta')}<span>${esc(mensagemErro)}</span></p>`;
 }
 
 function mostrarRecibo(r) {

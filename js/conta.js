@@ -37,9 +37,16 @@ async function carregar() {
 
   const hoje = hojeISO();
   const dataDe = r => r.itens.map(i => i.dataVisita + 'T' + i.horaInicio).sort()[0] || r.datahora;
-  const proximas = reservas.filter(r => r.status === 'confirmada' && dataDe(r).slice(0, 10) >= hoje).sort((a, b) => dataDe(a).localeCompare(dataDe(b)));
+  const proximas = reservas.filter(r => r.status === 'confirmada' && dataDe(r).slice(0, 10) >= hoje && r.itens.every(i => !i.presenca || i.presenca === 'aguardando')).sort((a, b) => dataDe(a).localeCompare(dataDe(b)));
   const outras = reservas.filter(r => !proximas.includes(r)).sort((a, b) => dataDe(b).localeCompare(dataDe(a)));
   const kgTotal = viagens.reduce((s, v) => s + Number(v.pegadaCarbono?.totalKgco2e || 0), 0);
+  // faltas sem cancelar nos últimos 30 dias (2 faltas bloqueiam novos agendamentos por 30 dias)
+  const faltas = reservas.filter(r => r.status === 'confirmada').flatMap(r => r.itens)
+    .filter(i => i.presenca === 'faltou' && i.dataVisita >= somarDias(hoje, -30)).map(i => i.dataVisita).sort();
+  const liberaEm = faltas.length >= 2 ? somarDias(faltas[faltas.length - 1], 30) : null;
+  const avisoFaltas = !faltas.length ? '' : liberaEm
+    ? `<p class="aviso-faltas bloqueado">${icone('alerta')}<span>Você faltou a ${faltas.length} visitas sem cancelar. Novos agendamentos ficam liberados em ${fmtData(liberaEm)}.</span></p>`
+    : `<p class="aviso-faltas">${icone('alerta')}<span>Você tem 1 falta sem cancelar. Com 2 faltas em 30 dias, novos agendamentos ficam bloqueados por 30 dias.</span></p>`;
 
   conteudo.innerHTML = `
     <div class="kpis kpis-conta" data-revelar>
@@ -52,6 +59,7 @@ async function carregar() {
     <section class="bloco-conta" id="reservas">
       <div class="linha-titulo"><div><span class="sobretitulo">Agendamentos</span><h2>Minhas visitas</h2></div>
         <a class="link-seta" href="atrativos.html">Agendar outra visita ${icone('seta')}</a></div>
+      ${avisoFaltas}
       ${proximas.length ? proximas.map(itemReserva).join('') : vazio('Nenhuma visita agendada', 'Escolha um atrativo e agende.', '<a class="btn" href="atrativos.html">Ver atrativos</a>')}
       ${outras.length ? `<details class="anteriores"><summary>Visitas anteriores e canceladas (${outras.length})</summary>${outras.map(itemReserva).join('')}</details>` : ''}
     </section>
@@ -88,6 +96,8 @@ function itemReserva(r) {
   const data = primeiro ? dataLocal(primeiro.dataVisita) : dataLocal(r.datahora);
   const futura = primeiro && primeiro.dataVisita >= hojeISO();
   const pessoas = r.itens.reduce((s, i) => s + i.qtdPessoas, 0);
+  const faltou = r.itens.some(i => i.presenca === 'faltou');
+  const veio = r.itens.some(i => i.presenca === 'compareceu');
   return `
     <article class="reserva-item ${r.status === 'cancelada' ? 'cancelada' : ''}" data-revelar>
       <div class="data-bloco"><strong>${data.getDate()}</strong><small>${data.toLocaleDateString('pt-BR', { month: 'short' }).replace('.', '')}</small></div>
@@ -99,6 +109,8 @@ function itemReserva(r) {
       <div class="reserva-acoes">
         ${r.status === 'cancelada'
           ? '<span class="etiqueta vermelha">Cancelada</span>'
+          : faltou ? '<span class="etiqueta vermelha">Faltou</span>'
+          : veio ? '<span class="etiqueta verde">Compareceu</span>'
           : futura
             ? `<button class="btn btn-mini btn-contorno" data-cancelar="${r.idReserva}">Cancelar</button>`
             : '<span class="etiqueta">Realizada</span>'}
